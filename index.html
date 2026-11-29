@@ -5,123 +5,247 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>哈夫克全域互联终端</title>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
+        /* ---- 基础样式 ---- */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', 'Roboto', sans-serif; }
+        
         body {
-            background: #e9eef6;
+            background: #f2f5fa; 
+            min-height: 100vh; 
+            display: flex; 
+            /* 将整体内容从居中改为靠左对齐，让表单往左靠 */
+            justify-content: flex-start; 
+            align-items: center;
             background-image: radial-gradient(circle at 20% 30%, rgba(255,255,255,0.8) 0%, transparent 30%),
                               radial-gradient(circle at 80% 70%, rgba(255,255,255,0.6) 0%, transparent 40%);
-            min-height: 100vh; display: flex; align-items: center; padding: 2rem 4rem;
+            background-color: #e9eef6; 
+            /* 增加左边距，防止贴屏幕边缘太死 */
+            padding: 2rem 4rem; 
         }
-        body.logged-in { display: block; padding: 0; background: #fff; }
 
-        /* 登录界面 */
-        .main-container { display: flex; width: 100%; max-width: 1200px; margin: 0 auto; align-items: center; gap: 2rem; }
+        .main-container { 
+            display: flex; 
+            width: 100%; 
+            max-width: 1200px; 
+            align-items: center; 
+            justify-content: space-between; 
+            /* 缩小中间的间距 */
+            gap: 2rem; 
+            margin: 0 auto;
+        }
+        
+        /* ---- 左侧品牌样式 ---- */
         .brand-section { flex: 1; display: flex; flex-direction: column; align-items: center; position: relative; min-width: 300px; }
-        .top-left-info { position: absolute; top: -40px; left: 0; color: #2a3a5a; font-size: 0.8rem; }
+        .top-left-info { position: absolute; top: -40px; left: 0; color: #2a3a5a; font-size: 0.8rem; text-align: left; }
         .top-left-info .haavk-text { font-weight: 800; font-size: 1.1rem; letter-spacing: 3px; color: #1e2b47; }
         .top-left-info .sub-text { font-size: 0.65rem; color: #6b7c9e; margin-bottom: 1.2rem; }
         .station-badge { display: flex; align-items: center; gap: 8px; margin-bottom: 0.75rem; }
         .station-badge .line { width: 3px; height: 20px; background: #2f6bff; border-radius: 2px; }
         .station-badge .station-num { font-size: 1.2rem; font-weight: 600; color: #1e2b47; }
         .version-info { font-size: 0.7rem; color: #6b7c9e; margin-top: 0.5rem; line-height: 1.6; }
-
-        /* 用纯 CSS 画一个占位 Logo */
+        
+        /* 标志区域尺寸 */
+        .logo-large { width: 340px; display: flex; flex-direction: column; align-items: center; margin-top: 1.5rem; }
+        
+        /* 用纯 CSS 画一个占位 Logo（替代 base64 图片） */
         .logo-placeholder {
-            width: 250px; height: 120px; margin-top: 2rem;
+            width: 250px; height: 120px; margin-bottom: 0.5rem;
             background: linear-gradient(135deg, #2f6bff 0%, #1e2b47 100%);
             border-radius: 12px; display: flex; flex-direction: column;
             align-items: center; justify-content: center; color: #fff;
             box-shadow: 0 10px 20px rgba(47, 107, 255, 0.2); font-weight: 800;
         }
         .logo-placeholder span { font-size: 1.5rem; letter-spacing: 4px; }
+        .logo-placeholder small { font-size: 0.8rem; letter-spacing: 1px; font-weight: 400; margin-top: 5px; }
 
-        /* 右侧表单 */
-        .form-wrapper { flex: 0 0 440px; }
-        .form-card { background: #ffffff; box-shadow: 0 20px 40px rgba(0, 20, 60, 0.08); border-radius: 8px; padding: 2.5rem; }
+        /* ---- 右侧表单样式 ---- */
+        .form-wrapper { 
+            flex: 0 0 440px; 
+            position: relative; 
+        }
+        .form-card { background: #ffffff; box-shadow: 0 20px 40px rgba(0, 20, 60, 0.08); border-radius: 4px; padding: 2.5rem; width: 100%; transition: opacity 0.3s; }
+        .form-card.hidden { display: none; opacity: 0; }
         .form-card h1 { font-size: 1.5rem; font-weight: 600; color: #1e2b47; margin-bottom: 0.2rem; }
         .form-card .subhead { font-size: 0.7rem; color: #8a9bb8; text-transform: uppercase; margin-bottom: 1.8rem; }
         
-        .form-group { margin-bottom: 1.2rem; }
+        .form-group { margin-bottom: 1.2rem; position: relative; }
         .form-group label { display: block; font-size: 0.8rem; color: #3a4a6a; margin-bottom: 0.4rem; font-weight: 500; }
-        .form-group input { width: 100%; padding: 0.8rem 1rem; border: 1px solid #d0d8e8; border-radius: 4px; font-size: 0.95rem; color: #1e2b47; outline: none; background: #fafcff; transition: all 0.15s; }
+        .form-group input { width: 100%; padding: 0.8rem 1rem; border: 1px solid #d0d8e8; border-radius: 3px; font-size: 0.95rem; color: #1e2b47; outline: none; background: #fafcff; transition: all 0.15s; }
         .form-group input:focus { border-color: #2f6bff; background: #ffffff; box-shadow: 0 0 0 3px rgba(47, 107, 255, 0.1); }
-
-        /* 下拉框 */
+        
+        /* 自定义下拉框 */
         .custom-select-container { position: relative; user-select: none; }
-        .custom-select-trigger { width: 100%; padding: 0.8rem 1rem; border: 1px solid #d0d8e8; border-radius: 4px; font-size: 0.95rem; color: #1e2b47; background: #fafcff; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
-        .custom-select-trigger::after { content: ''; width: 8px; height: 8px; border-right: 2px solid #3a4a6a; border-bottom: 2px solid #3a4a6a; transform: rotate(45deg); transition: transform 0.2s; margin-top: -4px; }
+        .custom-select-trigger { width: 100%; padding: 0.8rem 1rem; border: 1px solid #d0d8e8; border-radius: 3px; font-size: 0.95rem; color: #1e2b47; background: #fafcff; cursor: pointer; display: flex; justify-content: space-between; align-items: center; transition: all 0.15s; }
+        .custom-select-container.open .custom-select-trigger { border-color: #2f6bff; background: #ffffff; box-shadow: 0 0 0 3px rgba(47, 107, 255, 0.1); }
+        .custom-select-trigger::after { content: ''; width: 10px; height: 10px; border-right: 2px solid #3a4a6a; border-bottom: 2px solid #3a4a6a; transform: rotate(45deg); transition: transform 0.2s; margin-top: -4px; }
         .custom-select-container.open .custom-select-trigger::after { transform: rotate(-135deg); margin-top: 4px; }
-        .custom-select-options { position: absolute; top: calc(100% + 4px); left: 0; right: 0; background: #fff; border: 1px solid #d0d8e8; border-radius: 4px; box-shadow: 0 10px 25px rgba(0, 20, 60, 0.1); z-index: 10; opacity: 0; visibility: hidden; transition: all 0.2s; }
-        .custom-select-container.open .custom-select-options { opacity: 1; visibility: visible; }
-        .custom-select-option { padding: 0.8rem 1rem; font-size: 0.9rem; cursor: pointer; }
-        .custom-select-option:hover { background: #6b7280; color: #fff; }
+        .custom-select-options { position: absolute; top: calc(100% + 4px); left: 0; right: 0; background: #ffffff; border: 1px solid #d0d8e8; border-radius: 3px; box-shadow: 0 10px 25px rgba(0, 20, 60, 0.1); z-index: 100; max-height: 250px; overflow-y: auto; opacity: 0; visibility: hidden; transform: translateY(-5px); transition: all 0.2s; }
+        .custom-select-container.open .custom-select-options { opacity: 1; visibility: visible; transform: translateY(0); }
+        .custom-select-option { padding: 0.8rem 1rem; font-size: 0.9rem; color: #1e2b47; cursor: pointer; transition: background 0.15s, color 0.15s; }
+        .custom-select-option:hover { background-color: #6b7280; color: #ffffff; } 
+        .custom-select-option.selected { background-color: #f0f4fa; color: #2f6bff; font-weight: 500; }
+        .custom-select-option.selected:hover { background-color: #6b7280; color: #ffffff; }
 
-        /* 按钮与错误提示 */
-        .submit-btn { width: 100%; background: #2f6bff; color: white; border: none; padding: 0.9rem; font-size: 1rem; font-weight: 500; border-radius: 4px; cursor: pointer; transition: background 0.2s; margin-top: 0.5rem; }
+        .submit-btn { width: 100%; background: #2f6bff; color: white; border: none; padding: 0.9rem; font-size: 1rem; font-weight: 500; border-radius: 3px; cursor: pointer; transition: background 0.2s; margin-top: 0.5rem; }
         .submit-btn:hover { background: #1f5aef; }
         .action-link { text-align: center; font-size: 0.85rem; color: #6b7c9e; margin-top: 1.2rem; }
         .action-link a { color: #2f6bff; text-decoration: none; cursor: pointer; }
-        .error-msg { color: #ff4d4f; font-size: 0.8rem; margin-top: 1rem; text-align: center; min-height: 18px; opacity: 0; transition: opacity 0.2s; }
+        .action-link a:hover { text-decoration: underline; }
+
+        /* ---- 底部红字提示样式 ---- */
+        .error-msg { 
+            color: #ff4d4f; 
+            font-size: 0.8rem; 
+            margin-top: 1rem; 
+            text-align: center; 
+            min-height: 18px;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
         .error-msg.show { opacity: 1; }
 
-        /* 主页区域 */
-        .dashboard-view { display: none; width: 100%; min-height: 100vh; background: #fff; flex-direction: column; }
+        @media (max-width: 980px) {
+            body { justify-content: center; padding: 2rem 1rem; }
+            .main-container { flex-direction: column; gap: 3rem; }
+            .brand-section { width: 100%; min-width: auto; }
+            .top-left-info { position: static; text-align: center; margin-bottom: 1rem; }
+            .form-wrapper { width: 100%; max-width: 450px; }
+        }
+
+        /* ========== 登录后主页视图 ========== */
+        .dashboard-view {
+            display: none;
+            width: 100%;
+            min-height: 100vh;
+            background: #ffffff;
+            flex-direction: column;
+            align-items: center;
+        }
         .dashboard-view.show { display: flex; }
-        
-        .navbar { display: flex; align-items: center; justify-content: space-between; padding: 1.2rem 2.5rem; border-bottom: 1px solid #eef2f7; }
+        body.logged-in { display: block; padding: 0; background: #ffffff; }
+
+        .dashboard {
+            width: 100%;
+            max-width: 1440px;
+            background-color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* 顶部导航栏 */
+        .navbar { display: flex; align-items: center; justify-content: space-between; padding: 1.2rem 2.5rem; background: #ffffff; border-bottom: 1px solid #eef2f7; flex-wrap: wrap; gap: 1rem; }
         .nav-left { display: flex; align-items: center; gap: 2.5rem; }
-        .logo-nav { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.4rem; color: #1e2b47; letter-spacing: 2px; }
+        .logo-nav { display: flex; align-items: center; gap: 8px; }
+        .logo-nav .haavk-icon { display: flex; align-items: center; gap: 3px; }
+        .haavk-icon span { display: block; width: 6px; height: 20px; background: #2f6bff; border-radius: 1px; transform: skewX(-15deg); }
+        .haavk-icon span:nth-child(2) { height: 26px; background: #1e4bd2; }
+        .haavk-icon span:nth-child(3) { height: 16px; background: #4d8aff; }
+        .logo-text { font-size: 1.6rem; font-weight: 800; letter-spacing: 2px; color: #1e2b47; }
         .nav-links { display: flex; gap: 2rem; font-size: 0.95rem; color: #1e2b47; font-weight: 500; }
-        .nav-right { display: flex; align-items: center; gap: 8px; font-weight: 500; color: #1e2b47; }
+        .nav-links a { text-decoration: none; color: #1e2b47; transition: color 0.2s; cursor: default; }
+        .nav-links a:hover { color: #2f6bff; }
+        .nav-right { display: flex; align-items: center; gap: 8px; font-size: 0.95rem; color: #1e2b47; font-weight: 500; }
+        .nav-right .icon-hex { display: inline-block; width: 18px; height: 20px; background: #1e2b47; clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%); opacity: 0.8; }
+        .nav-right .count { font-size: 1.2rem; font-weight: 700; color: #1e2b47; margin-left: 4px; }
 
-        /* 轮播区 */
-        .hero-carousel { position: relative; width: 100%; height: 480px; overflow: hidden; background: #eef2f7; }
-        .hero-slide { position: absolute; inset: 0; opacity: 0; transition: opacity 0.8s ease-in-out; display: flex; }
+        /* Hero 轮播区域 */
+        .hero-carousel { position: relative; width: 100%; height: 480px; background: #eef2f7; overflow: hidden; }
+        .hero-slide { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.8s ease-in-out; display: flex; background: #ffffff; }
         .hero-slide.active { opacity: 1; z-index: 2; }
-        .hero-text { flex: 1; padding: 3rem 2.5rem; display: flex; flex-direction: column; justify-content: center; background: linear-gradient(90deg, #fff 70%, rgba(255,255,255,0) 100%); }
-        .hero-text .slogan { font-size: 3rem; font-weight: 800; color: #0b1a30; margin-bottom: 0.75rem; }
-        .hero-text .sub-slogan { font-size: 0.95rem; color: #3a4a6a; margin-bottom: 2rem; }
+        .hero-text { flex: 1; padding: 3rem 2.5rem; display: flex; flex-direction: column; justify-content: center; position: relative; z-index: 2; background: linear-gradient(90deg, #ffffff 70%, rgba(255,255,255,0) 100%); }
+        .hero-text .slogan { font-size: 3.2rem; font-weight: 800; color: #0b1a30; letter-spacing: 1px; line-height: 1.2; margin-bottom: 0.75rem; }
+        .hero-text .sub-slogan { font-size: 0.95rem; color: #3a4a6a; margin-bottom: 2rem; max-width: 380px; line-height: 1.6; }
+        .signature { width: 180px; height: auto; margin-bottom: 1.5rem; opacity: 0.8; }
         .dots { display: flex; gap: 8px; margin-top: 1rem; }
-        .dots span { width: 14px; height: 14px; border: 1px solid #a0b0cc; cursor: pointer; }
+        .dots span { width: 14px; height: 14px; border: 1px solid #a0b0cc; background: transparent; display: inline-block; cursor: pointer; transition: background 0.2s, border-color 0.2s; }
         .dots span.active { background: #2f6bff; border-color: #2f6bff; }
-        .hero-image { flex: 1; background: #dce6f5; clip-path: polygon(10% 0, 100% 0, 100% 100%, 0% 100%); }
-        .hero-slide:nth-child(1) .hero-image { background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><rect width="800" height="600" fill="%23c0d0e8"/><circle cx="500" cy="250" r="180" fill="%23a0b8d8"/></svg>'); }
-        .hero-slide:nth-child(2) .hero-image { background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><rect width="800" height="600" fill="%23b8c8e0"/><circle cx="550" cy="250" r="200" fill="%2390a8c8"/></svg>'); }
-        .hero-slide:nth-child(3) .hero-image { background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><rect width="800" height="600" fill="%23c8d8f0"/><circle cx="600" cy="220" r="220" fill="%2398b0d0"/></svg>'); }
+        .dots span:hover { border-color: #2f6bff; }
+        .hero-image { flex: 1; position: relative; background: #dce6f5; background-size: cover; background-position: center top; background-repeat: no-repeat; clip-path: polygon(10% 0, 100% 0, 100% 100%, 0% 100%); }
+        .hero-slide:nth-child(1) .hero-image { background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><rect width="800" height="600" fill="%23c0d0e8"/><circle cx="500" cy="250" r="180" fill="%23a0b8d8"/><path d="M400 100 L700 100 L600 500 L300 500 Z" fill="%238aa8d0" opacity="0.5"/></svg>'); }
+        .hero-slide:nth-child(2) .hero-image { background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><rect width="800" height="600" fill="%23b8c8e0"/><circle cx="550" cy="250" r="200" fill="%2390a8c8"/><path d="M200 50 L750 50 L600 550 L100 550 Z" fill="%237a98c0" opacity="0.4"/></svg>'); }
+        .hero-slide:nth-child(3) .hero-image { background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><rect width="800" height="600" fill="%23c8d8f0"/><circle cx="600" cy="220" r="220" fill="%2398b0d0"/><path d="M100 100 L800 100 L700 600 L0 600 Z" fill="%238098c0" opacity="0.3"/></svg>'); }
+        .hero-image::after { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 50%); pointer-events: none; }
 
-        /* 底部卡片 */
-        .team-section { padding: 2rem 2.5rem; }
+        /* 优秀员工 */
+        .team-section { padding: 2rem 2.5rem 2.5rem; background: #ffffff; }
         .section-title { display: flex; align-items: center; gap: 10px; margin-bottom: 1.5rem; }
-        .section-title .bar { width: 4px; height: 24px; background: #2f6bff; }
-        .section-title h2 { font-size: 1.3rem; color: #0b1a30; }
-        .team-cards { display: flex; gap: 1.5rem; }
-        .member-card { flex: 1; background: #1e2b47; border-radius: 8px; overflow: hidden; min-height: 250px; display: flex; flex-direction: column; }
-        .card-bg { flex: 1; background: #2a3a5a; }
-        .card-info { padding: 1rem; color: #fff; }
-        .card-info .name { font-size: 1.2rem; font-weight: 700; }
-        .card-info .role { font-size: 0.75rem; color: #a0b8d8; }
-        .card-info .desc { font-size: 0.7rem; color: #c0d0e8; margin-top: 0.4rem; }
+        .section-title .bar { width: 4px; height: 24px; background: #2f6bff; border-radius: 2px; }
+        .section-title h2 { font-size: 1.3rem; font-weight: 600; color: #0b1a30; letter-spacing: 1px; }
+        .team-cards { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+        .member-card { flex: 1 1 220px; background: #eef2f7; border-radius: 8px; overflow: hidden; position: relative; min-height: 280px; display: flex; flex-direction: column; transition: transform 0.2s; }
+        .member-card:hover { transform: translateY(-4px); }
+        .member-card .card-bg { flex: 1; background-size: cover; background-position: center top; background-repeat: no-repeat; position: relative; }
+        .member-card:nth-child(1) .card-bg { background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400"><rect width="300" height="400" fill="%23c8d8f0"/><circle cx="150" cy="180" r="80" fill="%2390a8c8"/><rect x="80" y="280" width="140" height="100" fill="%237a98c0"/></svg>'); }
+        .member-card:nth-child(2) .card-bg { background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400"><rect width="300" height="400" fill="%23b8c8e0"/><circle cx="160" cy="170" r="90" fill="%238aa0c0"/><rect x="70" y="280" width="160" height="100" fill="%236a88b0"/></svg>'); }
+        .member-card .card-info { padding: 1rem 1.2rem; background: #1e2b47; color: #ffffff; text-align: left; }
+        .member-card .card-info .name { font-size: 1.2rem; font-weight: 700; letter-spacing: 1px; margin-bottom: 2px; }
+        .member-card .card-info .role { font-size: 0.75rem; color: #a0b8d8; margin-bottom: 0.4rem; }
+        .member-card .card-info .desc { font-size: 0.7rem; color: #c0d0e8; line-height: 1.4; }
+
+        /* 员工之声 */
+        .voices-section { padding: 0 2.5rem 2.5rem; background: #ffffff; }
+        .voices-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2rem; }
+        .voice-card { background: #1e2b47; border-radius: 6px; overflow: hidden; color: #ffffff; display: flex; flex-direction: column; min-height: 220px; }
+        .voice-card .voice-bg { flex: 1; background-size: cover; background-position: center; background-repeat: no-repeat; background-color: #2a3a5a; position: relative; min-height: 120px; }
+        .voice-card:nth-child(1) .voice-bg { background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="%23304060"/><circle cx="100" cy="80" r="40" fill="%23506080"/><rect x="60" y="140" width="80" height="60" fill="%23405070"/></svg>'); }
+        .voice-card:nth-child(2) .voice-bg { background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="%23384868"/><circle cx="120" cy="90" r="50" fill="%23586888"/><rect x="50" y="150" width="100" height="50" fill="%23485878"/></svg>'); }
+        .voice-card:nth-child(3) .voice-bg { background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="%23304060"/><circle cx="80" cy="80" r="45" fill="%23506080"/><rect x="40" y="140" width="120" height="60" fill="%23405070"/></svg>'); }
+        .voice-card:nth-child(4) .voice-bg { background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="%23384868"/><circle cx="130" cy="100" r="40" fill="%23586888"/><rect x="70" y="150" width="90" height="50" fill="%23485878"/></svg>'); }
+        .voice-card .voice-info { padding: 0.8rem 1rem; background: #1e2b47; }
+        .voice-card .voice-info .voice-name { font-size: 0.95rem; font-weight: 700; letter-spacing: 1px; margin-bottom: 2px; }
+        .voice-card .voice-info .voice-dept { font-size: 0.65rem; color: #8a9bb8; margin-bottom: 0.3rem; }
+        .voice-card .voice-info .voice-quote { font-size: 0.7rem; color: #c0d0e8; line-height: 1.3; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 0.4rem; margin-top: 0.3rem; }
+
+        @media (max-width: 980px) {
+            body:not(.logged-in) { justify-content: center; padding: 2rem 1rem; }
+            .main-container { flex-direction: column; gap: 3rem; }
+            .brand-section { width: 100%; min-width: auto; }
+            .top-left-info { position: static; text-align: center; margin-bottom: 1rem; }
+            .form-wrapper { width: 100%; max-width: 450px; }
+            .navbar { padding: 1rem 1.5rem; }
+            .nav-links { gap: 1rem; font-size: 0.85rem; }
+            .hero-text .slogan { font-size: 2.4rem; }
+            .hero-carousel { height: 380px; }
+            .team-cards { gap: 1rem; }
+            .voices-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 700px) {
+            .hero-carousel { height: auto; flex-direction: column; }
+            .hero-slide { flex-direction: column; position: relative; opacity: 1; display: none; }
+            .hero-slide.active { display: flex; }
+            .hero-image { min-height: 250px; clip-path: none; }
+            .hero-text { padding: 1.5rem; }
+            .hero-text .slogan { font-size: 2rem; }
+            .voices-grid { grid-template-columns: 1fr; }
+            .navbar { flex-direction: column; align-items: flex-start; }
+            .nav-left { flex-wrap: wrap; }
+        }
     </style>
 </head>
 <body>
 
 <!-- ============ 登录/注册界面 ============ -->
 <div class="main-container" id="authView">
+    <!-- 左侧品牌区域 -->
     <div class="brand-section">
         <div class="top-left-info">
             <div class="haavk-text">HAAVK</div>
             <div class="sub-text">GLOBAL INTERNET TERMINALS</div>
             <div class="station-badge"><div class="line"></div><span class="station-num">01</span></div>
-            <div style="font-size:0.7rem; font-weight:600; margin-left:5px;">FIRST STATION</div>
+            <div style="font-size:0.7rem; color:#3a4a6a; font-weight:600; margin-left:5px;">FIRST STATION</div>
             <div class="version-info">VERSION<br>V1.0.0<br>2026-11-10 13:00:51</div>
         </div>
-        <!-- 纯CSS占位标志 -->
-        <div class="logo-placeholder">
-            <span>HAAVK</span>
-            <span style="font-size:0.8rem; letter-spacing:1px; font-weight:400; margin-top:5px;">全域互联</span>
+
+        <!-- ======== 标志区域（纯CSS占位，替代原base64图片） ======== -->
+        <div class="logo-large">
+            <div class="logo-placeholder">
+                <span>HAAVK</span>
+                <small>全域互联</small>
+            </div>
         </div>
     </div>
 
+    <!-- 右侧登录表单 -->
     <div class="form-wrapper">
         <div class="form-card">
             <h1>终端登录</h1>
@@ -140,7 +264,7 @@
                 <div class="custom-select-container" id="customSelect">
                     <div class="custom-select-trigger">第一站 (01)</div>
                     <div class="custom-select-options">
-                        <div class="custom-select-option">第一站 (01)</div>
+                        <div class="custom-select-option selected">第一站 (01)</div>
                         <div class="custom-select-option">第二站 (02)</div>
                         <div class="custom-select-option">第三站 (03)</div>
                     </div>
@@ -154,144 +278,275 @@
     </div>
 </div>
 
-<!-- ============ 登录后主页 ============ -->
+<!-- ============ 登录后主页视图 ============ -->
 <div class="dashboard-view" id="dashboardView">
-    <header class="navbar">
-        <div class="nav-left">
-            <div class="logo-nav">HAAVK</div>
-            <div class="nav-links">
-                <a href="#">关于我们</a>
-                <a href="#">员工论坛</a>
-                <a href="#">解决方案</a>
-                <a href="#">寻人启事</a>
+    <div class="dashboard">
+        <!-- 顶部导航栏 -->
+        <header class="navbar">
+            <div class="nav-left">
+                <div class="logo-nav">
+                    <div class="haavk-icon">
+                        <span></span><span></span><span></span>
+                    </div>
+                    <div class="logo-text">HAAVK</div>
+                </div>
+                <div class="nav-links">
+                    <a href="#">关于我们</a>
+                    <a href="#">员工论坛</a>
+                    <a href="#">解决方案</a>
+                    <a href="#">寻人启事</a>
+                </div>
             </div>
-        </div>
-        <div class="nav-right">
-            <span>注意力点数</span>
-            <span style="font-size:1.2rem; font-weight:700;">3400</span>
-        </div>
-    </header>
+            <div class="nav-right">
+                <span class="icon-hex"></span>
+                <span>注意力点数</span>
+                <span class="count">3400</span>
+            </div>
+        </header>
 
-    <section class="hero-carousel">
-        <div class="hero-slide active">
-            <div class="hero-text">
-                <div class="slogan">天空属于哈夫克</div>
-                <div class="sub-slogan">执掌天穹，让人的文明在庇护之下繁荣昌盛。</div>
-                <div class="dots">
-                    <span class="active" data-slide="0"></span>
-                    <span data-slide="1"></span>
-                    <span data-slide="2"></span>
+        <!-- Hero 轮播区域（三张图自动切换） -->
+        <section class="hero-carousel">
+            <div class="hero-slide active" data-index="0">
+                <div class="hero-text">
+                    <div class="slogan">天空属于哈夫克</div>
+                    <div class="sub-slogan">执掌天穹，让人的文明在庇护之下繁荣昌盛。</div>
+                    <svg class="signature" viewBox="0 0 200 60" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M10 40 Q 40 10 70 35 Q 100 55 130 30 Q 160 5 190 25" stroke="#2f6bff" fill="none" stroke-width="2.5" stroke-linecap="round"/>
+                        <text x="12" y="55" font-size="12" fill="#2f6bff" font-family="cursive">Dr. Romius</text>
+                    </svg>
+                    <div class="dots">
+                        <span class="active" data-slide="0"></span>
+                        <span data-slide="1"></span>
+                        <span data-slide="2"></span>
+                    </div>
                 </div>
+                <div class="hero-image"></div>
             </div>
-            <div class="hero-image"></div>
-        </div>
-        <div class="hero-slide">
-            <div class="hero-text">
-                <div class="slogan">无声之力，成就至效</div>
-                <div class="sub-slogan">优化效率，在无声中支撑极量的力量。</div>
-                <div class="dots">
-                    <span data-slide="0"></span>
-                    <span class="active" data-slide="1"></span>
-                    <span data-slide="2"></span>
-                </div>
-            </div>
-            <div class="hero-image"></div>
-        </div>
-        <div class="hero-slide">
-            <div class="hero-text">
-                <div class="slogan">进步，始于认知</div>
-                <div class="sub-slogan">连接神经，重塑认知，个体之智汇成文明之智。</div>
-                <div class="dots">
-                    <span data-slide="0"></span>
-                    <span data-slide="1"></span>
-                    <span class="active" data-slide="2"></span>
-                </div>
-            </div>
-            <div class="hero-image"></div>
-        </div>
-    </section>
 
-    <section class="team-section">
-        <div class="section-title"><div class="bar"></div><h2>优秀员工</h2></div>
-        <div class="team-cards">
-            <div class="member-card">
-                <div class="card-bg"></div>
-                <div class="card-info"><div class="name">克莱尔</div><div class="role">坚守本心</div><div class="desc">知道我是谁，才知为何而战</div></div>
+            <div class="hero-slide" data-index="1">
+                <div class="hero-text">
+                    <div class="slogan">无声之力，成就至效</div>
+                    <div class="sub-slogan">优化效率，在无声中支撑极量的力量。</div>
+                    <svg class="signature" viewBox="0 0 200 60" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M10 40 Q 40 10 70 35 Q 100 55 130 30 Q 160 5 190 25" stroke="#2f6bff" fill="none" stroke-width="2.5" stroke-linecap="round"/>
+                        <text x="12" y="55" font-size="12" fill="#2f6bff" font-family="cursive">S. Daming</text>
+                    </svg>
+                    <div class="dots">
+                        <span data-slide="0"></span>
+                        <span class="active" data-slide="1"></span>
+                        <span data-slide="2"></span>
+                    </div>
+                </div>
+                <div class="hero-image"></div>
             </div>
-            <div class="member-card">
-                <div class="card-bg"></div>
-                <div class="card-info"><div class="name">莉娜</div><div class="role">科研投资回报案例</div><div class="desc">个人表现灵感，集团栽培进步</div></div>
+
+            <div class="hero-slide" data-index="2">
+                <div class="hero-text">
+                    <div class="slogan">进步，始于认知</div>
+                    <div class="sub-slogan">连接神经，重塑认知，个体之智汇成文明之智。</div>
+                    <svg class="signature" viewBox="0 0 200 60" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M10 40 Q 40 10 70 35 Q 100 55 130 30 Q 160 5 190 25" stroke="#2f6bff" fill="none" stroke-width="2.5" stroke-linecap="round"/>
+                        <text x="12" y="55" font-size="12" fill="#2f6bff" font-family="cursive">Dr. Romius</text>
+                    </svg>
+                    <div class="dots">
+                        <span data-slide="0"></span>
+                        <span data-slide="1"></span>
+                        <span class="active" data-slide="2"></span>
+                    </div>
+                </div>
+                <div class="hero-image"></div>
             </div>
-        </div>
-    </section>
+        </section>
+
+        <!-- 优秀员工区域 -->
+        <section class="team-section">
+            <div class="section-title">
+                <div class="bar"></div>
+                <h2>优秀员工</h2>
+            </div>
+            <div class="team-cards">
+                <div class="member-card">
+                    <div class="card-bg"></div>
+                    <div class="card-info">
+                        <div class="name">克莱尔</div>
+                        <div class="role">坚守本心</div>
+                        <div class="desc">知道我是谁，才知为何而战</div>
+                    </div>
+                </div>
+                <div class="member-card">
+                    <div class="card-bg"></div>
+                    <div class="card-info">
+                        <div class="name">莉娜</div>
+                        <div class="role">科研投资回报案例</div>
+                        <div class="desc">个人表现灵感，集团栽培进步</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 员工之声区域 -->
+        <section class="voices-section">
+            <div class="section-title">
+                <div class="bar"></div>
+                <h2>员工之声</h2>
+            </div>
+            <div class="voices-grid">
+                <div class="voice-card">
+                    <div class="voice-bg"></div>
+                    <div class="voice-info">
+                        <div class="voice-name">磐石</div>
+                        <div class="voice-dept">工程部门</div>
+                        <div class="voice-quote">不同职位大小，同样重要</div>
+                    </div>
+                </div>
+                <div class="voice-card">
+                    <div class="voice-bg"></div>
+                    <div class="voice-info">
+                        <div class="voice-name">夜枭</div>
+                        <div class="voice-dept">情报部门</div>
+                        <div class="voice-quote">先理解后执行</div>
+                    </div>
+                </div>
+                <div class="voice-card">
+                    <div class="voice-bg"></div>
+                    <div class="voice-info">
+                        <div class="voice-name">雷霆</div>
+                        <div class="voice-dept">安保部门</div>
+                        <div class="voice-quote">你们已经安全了</div>
+                    </div>
+                </div>
+                <div class="voice-card">
+                    <div class="voice-bg"></div>
+                    <div class="voice-info">
+                        <div class="voice-name">道长</div>
+                        <div class="voice-dept">后勤部门</div>
+                        <div class="voice-quote">敬畏未知的力量</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
 </div>
 
 <script>
-    // 下拉框逻辑
+    // ===== 自定义下拉框逻辑 =====
     const selectContainer = document.getElementById('customSelect');
     if (selectContainer) {
         const trigger = selectContainer.querySelector('.custom-select-trigger');
         const options = selectContainer.querySelectorAll('.custom-select-option');
-        trigger.addEventListener('click', () => selectContainer.classList.toggle('open'));
+        
+        trigger.addEventListener('click', (e) => {
+            e.stopPropagation();
+            selectContainer.classList.toggle('open');
+        });
+        
         options.forEach(opt => {
             opt.addEventListener('click', () => {
+                // 更新选中状态
+                options.forEach(o => o.classList.remove('selected'));
+                opt.classList.add('selected');
                 trigger.textContent = opt.textContent;
                 selectContainer.classList.remove('open');
             });
         });
+        
+        // 点击外部关闭下拉
+        document.addEventListener('click', (e) => {
+            if (!selectContainer.contains(e.target)) {
+                selectContainer.classList.remove('open');
+            }
+        });
     }
 
-    // 登录逻辑
+    // ===== 登录/注册切换 =====
+    let isRegisterMode = false;
+    const registerLink = document.getElementById('registerLink');
     const loginBtn = document.getElementById('loginBtn');
     const errorMsg = document.getElementById('errorMsg');
+    const formTitle = document.querySelector('.form-card h1');
+    const formSubhead = document.querySelector('.form-card .subhead');
+
+    if (registerLink) {
+        registerLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            isRegisterMode = !isRegisterMode;
+            if (isRegisterMode) {
+                formTitle.textContent = '注册新终端';
+                formSubhead.textContent = '创建您的 HAAVK 接入凭证';
+                loginBtn.textContent = '注册并接入';
+                registerLink.textContent = '返回登录';
+            } else {
+                formTitle.textContent = '终端登录';
+                formSubhead.textContent = '请验证您的身份以接入网络';
+                loginBtn.textContent = '登录系统';
+                registerLink.textContent = '切换至注册模式';
+            }
+        });
+    }
+
+    // ===== 登录/注册提交逻辑 =====
     const authView = document.getElementById('authView');
     const dashboardView = document.getElementById('dashboardView');
+    const body = document.body;
 
     loginBtn.addEventListener('click', () => {
-        const user = document.getElementById('username').value;
-        const pass = document.getElementById('password').value;
+        const user = document.getElementById('username').value.trim();
+        const pass = document.getElementById('password').value.trim();
 
-        if (user && pass) {
-            // 显示验证成功提示并切换界面
-            errorMsg.classList.add('show');
-            errorMsg.style.color = '#2f6bff';
-            errorMsg.textContent = '验证成功，正在接入系统...';
-            
-            setTimeout(() => {
-                document.body.classList.add('logged-in');
-                authView.style.display = 'none';
-                dashboardView.classList.add('show');
-                startCarousel(); // 启动轮播
-            }, 800);
-        } else {
+        if (!user || !pass) {
             errorMsg.classList.add('show');
             errorMsg.style.color = '#ff4d4f';
-            errorMsg.textContent = '请输入正确的编号和密钥！';
+            errorMsg.textContent = '请填写完整的用户编号与安全密钥！';
+            return;
         }
+
+        // 验证通过，显示提示并切换视图
+        errorMsg.classList.add('show');
+        errorMsg.style.color = '#2f6bff';
+        errorMsg.textContent = isRegisterMode ? '注册成功，正在接入系统...' : '验证成功，正在接入系统...';
+
+        setTimeout(() => {
+            // 隐藏登录界面，显示主页
+            body.classList.add('logged-in');
+            authView.style.display = 'none';
+            dashboardView.classList.add('show');
+            // 启动轮播
+            startCarousel();
+        }, 800);
     });
 
-    // 轮播逻辑
+    // ===== 主页轮播逻辑 =====
     let currentIndex = 0;
     let intervalId = null;
+
     function startCarousel() {
         const slides = document.querySelectorAll('.hero-slide');
         const dots = document.querySelectorAll('.dots span');
+        if (!slides.length) return;
+
         function goToSlide(index) {
-            slides.forEach((slide, i) => slide.classList.toggle('active', i === index));
-            dots.forEach((dot, i) => dot.classList.toggle('active', i === index));
+            slides.forEach((slide, i) => {
+                slide.classList.toggle('active', i === index);
+            });
+            dots.forEach((dot, i) => {
+                dot.classList.toggle('active', i === index);
+            });
             currentIndex = index;
         }
+
         if (intervalId) clearInterval(intervalId);
         intervalId = setInterval(() => {
             goToSlide((currentIndex + 1) % slides.length);
         }, 4000);
-        
+
         dots.forEach(dot => {
             dot.addEventListener('click', () => {
-                const index = parseInt(dot.dataset.slide);
+                const index = parseInt(dot.dataset.slide, 10);
                 goToSlide(index);
                 clearInterval(intervalId);
-                intervalId = setInterval(() => goToSlide((currentIndex + 1) % slides.length), 4000);
+                intervalId = setInterval(() => {
+                    goToSlide((currentIndex + 1) % slides.length);
+                }, 4000);
             });
         });
     }
