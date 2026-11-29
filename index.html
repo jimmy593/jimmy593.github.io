@@ -3,126 +3,695 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>哈夫克全域互联终端</title>
+    <title>哈夫克 · 全域互联终端</title>
     <style>
-        /* ---- 基础样式 ---- */
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', 'Roboto', sans-serif; }
-        
+        /* ---- 全局重置与字体 ---- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+        }
+
         body {
-            background: #f2f5fa; 
-            min-height: 100vh; 
-            display: flex; 
-            /* 将整体内容从居中改为靠左对齐，让表单往左靠 */
-            justify-content: flex-start; 
+            background-color: #f2f5fa;
+            display: flex;
+            flex-direction: column;
             align-items: center;
-            background-image: radial-gradient(circle at 20% 30%, rgba(255,255,255,0.8) 0%, transparent 30%),
-                              radial-gradient(circle at 80% 70%, rgba(255,255,255,0.6) 0%, transparent 40%);
-            background-color: #e9eef6; 
-            /* 增加左边距，防止贴屏幕边缘太死 */
-            padding: 2rem 4rem; 
+            justify-content: flex-start;
+            min-height: 100vh;
         }
 
-        .main-container { 
-            display: flex; 
-            width: 100%; 
-            max-width: 1200px; 
-            align-items: center; 
-            justify-content: space-between; 
-            /* 缩小中间的间距 */
-            gap: 2rem; 
-            margin: 0 auto;
-        }
-        
-        /* ---- 左侧品牌样式 ---- */
-        .brand-section { flex: 1; display: flex; flex-direction: column; align-items: center; position: relative; min-width: 300px; }
-        .top-left-info { position: absolute; top: -40px; left: 0; color: #2a3a5a; font-size: 0.8rem; text-align: left; }
-        .top-left-info .haavk-text { font-weight: 800; font-size: 1.1rem; letter-spacing: 3px; color: #1e2b47; }
-        .top-left-info .sub-text { font-size: 0.65rem; color: #6b7c9e; margin-bottom: 1.2rem; }
-        .station-badge { display: flex; align-items: center; gap: 8px; margin-bottom: 0.75rem; }
-        .station-badge .line { width: 3px; height: 20px; background: #2f6bff; border-radius: 2px; }
-        .station-badge .station-num { font-size: 1.2rem; font-weight: 600; color: #1e2b47; }
-        .version-info { font-size: 0.7rem; color: #6b7c9e; margin-top: 0.5rem; line-height: 1.6; }
-        
-        /* 标志区域尺寸 */
-        .logo-large { width: 340px; display: flex; flex-direction: column; align-items: center; margin-top: 1.5rem; }
-        
-        /* 图片样式 */
-        .logo-img { 
-            width: 250px; 
-            height: auto; 
-            margin-bottom: 0.5rem;
-            object-fit: contain;
+        /* ---- 主容器：模拟登录后全屏效果 ---- */
+        .dashboard {
+            width: 100%;
+            max-width: 1440px;
+            background-color: #ffffff;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.03);
+            display: flex;
+            flex-direction: column;
+            position: relative;
         }
 
-        /* ---- 右侧表单样式 ---- */
-        .form-wrapper { 
-            flex: 0 0 440px; 
-            position: relative; 
+        /* ---- 顶部导航栏 ---- */
+        .navbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.2rem 2.5rem;
+            background: #ffffff;
+            border-bottom: 1px solid #eef2f7;
+            flex-wrap: wrap;
+            gap: 1rem;
         }
-        .form-card { background: #ffffff; box-shadow: 0 20px 40px rgba(0, 20, 60, 0.08); border-radius: 4px; padding: 2.5rem; width: 100%; transition: opacity 0.3s; }
-        .form-card.hidden { display: none; opacity: 0; }
-        .form-card h1 { font-size: 1.5rem; font-weight: 600; color: #1e2b47; margin-bottom: 0.2rem; }
-        .form-card .subhead { font-size: 0.7rem; color: #8a9bb8; text-transform: uppercase; margin-bottom: 1.8rem; }
-        
-        .form-group { margin-bottom: 1.2rem; position: relative; }
-        .form-group label { display: block; font-size: 0.8rem; color: #3a4a6a; margin-bottom: 0.4rem; font-weight: 500; }
-        .form-group input { width: 100%; padding: 0.8rem 1rem; border: 1px solid #d0d8e8; border-radius: 3px; font-size: 0.95rem; color: #1e2b47; outline: none; background: #fafcff; transition: all 0.15s; }
-        .form-group input:focus { border-color: #2f6bff; background: #ffffff; box-shadow: 0 0 0 3px rgba(47, 107, 255, 0.1); }
-        
-        /* 自定义下拉框 */
-        .custom-select-container { position: relative; user-select: none; }
-        .custom-select-trigger { width: 100%; padding: 0.8rem 1rem; border: 1px solid #d0d8e8; border-radius: 3px; font-size: 0.95rem; color: #1e2b47; background: #fafcff; cursor: pointer; display: flex; justify-content: space-between; align-items: center; transition: all 0.15s; }
-        .custom-select-container.open .custom-select-trigger { border-color: #2f6bff; background: #ffffff; box-shadow: 0 0 0 3px rgba(47, 107, 255, 0.1); }
-        .custom-select-trigger::after { content: ''; width: 10px; height: 10px; border-right: 2px solid #3a4a6a; border-bottom: 2px solid #3a4a6a; transform: rotate(45deg); transition: transform 0.2s; margin-top: -4px; }
-        .custom-select-container.open .custom-select-trigger::after { transform: rotate(-135deg); margin-top: 4px; }
-        .custom-select-options { position: absolute; top: calc(100% + 4px); left: 0; right: 0; background: #ffffff; border: 1px solid #d0d8e8; border-radius: 3px; box-shadow: 0 10px 25px rgba(0, 20, 60, 0.1); z-index: 100; max-height: 250px; overflow-y: auto; opacity: 0; visibility: hidden; transform: translateY(-5px); transition: all 0.2s; }
-        .custom-select-container.open .custom-select-options { opacity: 1; visibility: visible; transform: translateY(0); }
-        .custom-select-option { padding: 0.8rem 1rem; font-size: 0.9rem; color: #1e2b47; cursor: pointer; transition: background 0.15s, color 0.15s; }
-        .custom-select-option:hover { background-color: #6b7280; color: #ffffff; } 
-        .custom-select-option.selected { background-color: #f0f4fa; color: #2f6bff; font-weight: 500; }
-        .custom-select-option.selected:hover { background-color: #6b7280; color: #ffffff; }
 
-        .submit-btn { width: 100%; background: #2f6bff; color: white; border: none; padding: 0.9rem; font-size: 1rem; font-weight: 500; border-radius: 3px; cursor: pointer; transition: background 0.2s; margin-top: 0.5rem; }
-        .submit-btn:hover { background: #1f5aef; }
-        .action-link { text-align: center; font-size: 0.85rem; color: #6b7c9e; margin-top: 1.2rem; }
-        .action-link a { color: #2f6bff; text-decoration: none; cursor: pointer; }
-        .action-link a:hover { text-decoration: underline; }
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 2.5rem;
+        }
 
-        /* ---- 底部红字提示样式 ---- */
-        .error-msg { 
-            color: #ff4d4f; 
-            font-size: 0.8rem; 
-            margin-top: 1rem; 
-            text-align: center; 
-            min-height: 18px;
+        .logo-nav {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo-nav .haavk-icon {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .haavk-icon span {
+            display: block;
+            width: 6px;
+            height: 20px;
+            background: #2f6bff;
+            border-radius: 1px;
+            transform: skewX(-15deg);
+        }
+
+        .haavk-icon span:nth-child(2) {
+            height: 26px;
+            background: #1e4bd2;
+        }
+
+        .haavk-icon span:nth-child(3) {
+            height: 16px;
+            background: #4d8aff;
+        }
+
+        .logo-text {
+            font-size: 1.6rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: #1e2b47;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            font-size: 0.95rem;
+            color: #1e2b47;
+            font-weight: 500;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #1e2b47;
+            transition: color 0.2s;
+            cursor: default;
+        }
+
+        .nav-links a:hover {
+            color: #2f6bff;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95rem;
+            color: #1e2b47;
+            font-weight: 500;
+        }
+
+        .nav-right .icon-hex {
+            display: inline-block;
+            width: 18px;
+            height: 20px;
+            background: #1e2b47;
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            opacity: 0.8;
+        }
+
+        .nav-right .count {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #1e2b47;
+            margin-left: 4px;
+        }
+
+        /* ---- Hero 轮播区域 (完全复刻三张图) ---- */
+        .hero-carousel {
+            position: relative;
+            width: 100%;
+            height: 480px;
+            background: #eef2f7;
+            overflow: hidden;
+        }
+
+        .hero-slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
             opacity: 0;
-            transition: opacity 0.2s ease;
+            transition: opacity 0.8s ease-in-out;
+            display: flex;
+            background: #ffffff;
         }
-        .error-msg.show { opacity: 1; }
 
-        @media (max-width: 980px) {
-            body { justify-content: center; padding: 2rem 1rem; }
-            .main-container { flex-direction: column; gap: 3rem; }
-            .brand-section { width: 100%; min-width: auto; }
-            .top-left-info { position: static; text-align: center; margin-bottom: 1rem; }
-            .form-wrapper { width: 100%; max-width: 450px; }
+        .hero-slide.active {
+            opacity: 1;
+            z-index: 2;
+        }
+
+        /* 左侧文字区 */
+        .hero-text {
+            flex: 1;
+            padding: 3rem 2.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            z-index: 2;
+            background: linear-gradient(90deg, #ffffff 70%, rgba(255,255,255,0) 100%);
+        }
+
+        .hero-text .slogan {
+            font-size: 3.2rem;
+            font-weight: 800;
+            color: #0b1a30;
+            letter-spacing: 1px;
+            line-height: 1.2;
+            margin-bottom: 0.75rem;
+        }
+
+        .hero-text .sub-slogan {
+            font-size: 0.95rem;
+            color: #3a4a6a;
+            margin-bottom: 2rem;
+            max-width: 380px;
+            line-height: 1.6;
+        }
+
+        .signature {
+            width: 180px;
+            height: auto;
+            margin-bottom: 1.5rem;
+            opacity: 0.8;
+        }
+
+        /* 小圆点指示器 */
+        .dots {
+            display: flex;
+            gap: 8px;
+            margin-top: 1rem;
+        }
+
+        .dots span {
+            width: 14px;
+            height: 14px;
+            border: 1px solid #a0b0cc;
+            background: transparent;
+            display: inline-block;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s;
+        }
+
+        .dots span.active {
+            background: #2f6bff;
+            border-color: #2f6bff;
+        }
+
+        .dots span:hover {
+            border-color: #2f6bff;
+        }
+
+        /* 右侧人物大图区域 */
+        .hero-image {
+            flex: 1;
+            position: relative;
+            background: #dce6f5;
+            background-size: cover;
+            background-position: center top;
+            background-repeat: no-repeat;
+            clip-path: polygon(10% 0, 100% 0, 100% 100%, 0% 100%);
+        }
+
+        /* 三张人物背景图 */
+        .hero-slide:nth-child(1) .hero-image {
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><rect width="800" height="600" fill="%23c0d0e8"/><circle cx="500" cy="250" r="180" fill="%23a0b8d8"/><path d="M400 100 L700 100 L600 500 L300 500 Z" fill="%238aa8d0" opacity="0.5"/></svg>');
+        }
+        .hero-slide:nth-child(2) .hero-image {
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><rect width="800" height="600" fill="%23b8c8e0"/><circle cx="550" cy="250" r="200" fill="%2390a8c8"/><path d="M200 50 L750 50 L600 550 L100 550 Z" fill="%237a98c0" opacity="0.4"/></svg>');
+        }
+        .hero-slide:nth-child(3) .hero-image {
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><rect width="800" height="600" fill="%23c8d8f0"/><circle cx="600" cy="220" r="220" fill="%2398b0d0"/><path d="M100 100 L800 100 L700 600 L0 600 Z" fill="%238098c0" opacity="0.3"/></svg>');
+        }
+
+        /* 为人物图添加模拟光效 */
+        .hero-image::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        /* ---- 优秀员工区域 ---- */
+        .team-section {
+            padding: 2rem 2.5rem 2.5rem;
+            background: #ffffff;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title .bar {
+            width: 4px;
+            height: 24px;
+            background: #2f6bff;
+            border-radius: 2px;
+        }
+
+        .section-title h2 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #0b1a30;
+            letter-spacing: 1px;
+        }
+
+        .team-cards {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .member-card {
+            flex: 1 1 220px;
+            background: #eef2f7;
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+            min-height: 280px;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s;
+        }
+
+        .member-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .member-card .card-bg {
+            flex: 1;
+            background-size: cover;
+            background-position: center top;
+            background-repeat: no-repeat;
+            position: relative;
+        }
+
+        /* 不同员工的占位背景 */
+        .member-card:nth-child(1) .card-bg {
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400"><rect width="300" height="400" fill="%23c8d8f0"/><circle cx="150" cy="180" r="80" fill="%2390a8c8"/><rect x="80" y="280" width="140" height="100" fill="%237a98c0"/></svg>');
+        }
+        .member-card:nth-child(2) .card-bg {
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400"><rect width="300" height="400" fill="%23b8c8e0"/><circle cx="160" cy="170" r="90" fill="%238aa0c0"/><rect x="70" y="280" width="160" height="100" fill="%236a88b0"/></svg>');
+        }
+
+        .member-card .card-info {
+            padding: 1rem 1.2rem;
+            background: #1e2b47;
+            color: #ffffff;
+            text-align: left;
+        }
+
+        .member-card .card-info .name {
+            font-size: 1.2rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 2px;
+        }
+
+        .member-card .card-info .role {
+            font-size: 0.75rem;
+            color: #a0b8d8;
+            margin-bottom: 0.4rem;
+        }
+
+        .member-card .card-info .desc {
+            font-size: 0.7rem;
+            color: #c0d0e8;
+            line-height: 1.4;
+        }
+
+        /* ---- 员工之声区域 (右下四个卡片) ---- */
+        .voices-section {
+            padding: 0 2.5rem 2.5rem;
+            background: #ffffff;
+        }
+
+        .voices-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.2rem;
+        }
+
+        .voice-card {
+            background: #1e2b47;
+            border-radius: 6px;
+            overflow: hidden;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            min-height: 220px;
+        }
+
+        .voice-card .voice-bg {
+            flex: 1;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-color: #2a3a5a;
+            position: relative;
+            min-height: 120px;
+        }
+
+        /* 每个voice-card不同背景 */
+        .voice-card:nth-child(1) .voice-bg {
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="%23304060"/><circle cx="100" cy="80" r="40" fill="%23506080"/><rect x="60" y="140" width="80" height="60" fill="%23405070"/></svg>');
+        }
+        .voice-card:nth-child(2) .voice-bg {
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="%23384868"/><circle cx="120" cy="90" r="50" fill="%23586888"/><rect x="50" y="150" width="100" height="50" fill="%23485878"/></svg>');
+        }
+        .voice-card:nth-child(3) .voice-bg {
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="%23304060"/><circle cx="80" cy="80" r="45" fill="%23506080"/><rect x="40" y="140" width="120" height="60" fill="%23405070"/></svg>');
+        }
+        .voice-card:nth-child(4) .voice-bg {
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="%23384868"/><circle cx="130" cy="100" r="40" fill="%23586888"/><rect x="70" y="150" width="90" height="50" fill="%23485878"/></svg>');
+        }
+
+        .voice-card .voice-info {
+            padding: 0.8rem 1rem;
+            background: #1e2b47;
+        }
+
+        .voice-card .voice-info .voice-name {
+            font-size: 0.95rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 2px;
+        }
+
+        .voice-card .voice-info .voice-dept {
+            font-size: 0.65rem;
+            color: #8a9bb8;
+            margin-bottom: 0.3rem;
+        }
+
+        .voice-card .voice-info .voice-quote {
+            font-size: 0.7rem;
+            color: #c0d0e8;
+            line-height: 1.3;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 0.4rem;
+            margin-top: 0.3rem;
+        }
+
+        /* ---- 响应式 ---- */
+        @media (max-width: 1000px) {
+            .navbar {
+                padding: 1rem 1.5rem;
+            }
+            .nav-links {
+                gap: 1rem;
+                font-size: 0.85rem;
+            }
+            .hero-text .slogan {
+                font-size: 2.4rem;
+            }
+            .hero-carousel {
+                height: 380px;
+            }
+            .team-cards {
+                gap: 1rem;
+            }
+            .voices-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 700px) {
+            .hero-carousel {
+                height: auto;
+                flex-direction: column;
+            }
+            .hero-slide {
+                flex-direction: column;
+                position: relative;
+                opacity: 1;
+                display: none;
+            }
+            .hero-slide.active {
+                display: flex;
+            }
+            .hero-image {
+                min-height: 250px;
+                clip-path: none;
+            }
+            .hero-text {
+                padding: 1.5rem;
+            }
+            .hero-text .slogan {
+                font-size: 2rem;
+            }
+            .voices-grid {
+                grid-template-columns: 1fr;
+            }
+            .navbar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .nav-left {
+                flex-wrap: wrap;
+            }
         }
     </style>
 </head>
 <body>
 
-<div class="main-container">
-    <!-- 左侧品牌区域 -->
-    <div class="brand-section">
-        <div class="top-left-info">
-            <div class="haavk-text">HAAVK</div>
-            <div class="sub-text">GLOBAL INTERNET TERMINALS</div>
-            <div class="station-badge"><div class="line"></div><span class="station-num">01</span></div>
-            <div style="font-size:0.7rem; color:#3a4a6a; font-weight:600; margin-left:5px;">FIRST STATION</div>
-            <div class="version-info">VERSION<br>V1.0.0<br>2026-11-10 13:00:51</div>
+<div class="dashboard">
+
+    <!-- 顶部导航栏 -->
+    <header class="navbar">
+        <div class="nav-left">
+            <div class="logo-nav">
+                <div class="haavk-icon">
+                    <span></span><span></span><span></span>
+                </div>
+                <div class="logo-text">HAAVK</div>
+            </div>
+            <div class="nav-links">
+                <a href="#">关于我们</a>
+                <a href="#">员工论坛</a>
+                <a href="#">解决方案</a>
+                <a href="#">寻人启事</a>
+            </div>
+        </div>
+        <div class="nav-right">
+            <span class="icon-hex"></span>
+            <span>注意力点数</span>
+            <span class="count">3400</span>
+        </div>
+    </header>
+
+    <!-- Hero 轮播区域 (三张图轮换) -->
+    <section class="hero-carousel">
+        <!-- Slide 1 -->
+        <div class="hero-slide active" data-index="0">
+            <div class="hero-text">
+                <div class="slogan">天空属于哈夫克</div>
+                <div class="sub-slogan">执掌天穹，让人的文明在庇护之下繁荣昌盛。</div>
+                <!-- 手写签名占位 (使用内联SVG模拟) -->
+                <svg class="signature" viewBox="0 0 200 60" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M10 40 Q 40 10 70 35 Q 100 55 130 30 Q 160 5 190 25" stroke="#2f6bff" fill="none" stroke-width="2.5" stroke-linecap="round"/>
+                    <text x="12" y="55" font-size="12" fill="#2f6bff" font-family="cursive">Dr. Romius</text>
+                </svg>
+                <div class="dots">
+                    <span class="active" data-slide="0"></span>
+                    <span data-slide="1"></span>
+                    <span data-slide="2"></span>
+                </div>
+            </div>
+            <div class="hero-image"></div>
         </div>
 
-        <!-- ======== 标志区域 ======== -->
-        <div class="logo-large">
-            <!-- 这里放入了你提供的一大串代码 -->
-            <img class="logo-img" alt="哈夫克标志" src="data:image/jpeg;base64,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
+        <!-- Slide 2 -->
+        <div class="hero-slide" data-index="1">
+            <div class="hero-text">
+                <div class="slogan">无声之力，成就至效</div>
+                <div class="sub-slogan">优化效率，在无声中支撑极量的力量。</div>
+                <svg class="signature" viewBox="0 0 200 60" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M10 40 Q 40 10 70 35 Q 100 55 130 30 Q 160 5 190 25" stroke="#2f6bff" fill="none" stroke-width="2.5" stroke-linecap="round"/>
+                    <text x="12" y="55" font-size="12" fill="#2f6bff" font-family="cursive">S. Daming</text>
+                </svg>
+                <div class="dots">
+                    <span data-slide="0"></span>
+                    <span class="active" data-slide="1"></span>
+                    <span data-slide="2"></span>
+                </div>
+            </div>
+            <div class="hero-image"></div>
+        </div>
+
+        <!-- Slide 3 -->
+        <div class="hero-slide" data-index="2">
+            <div class="hero-text">
+                <div class="slogan">进步，始于认知</div>
+                <div class="sub-slogan">连接神经，重塑认知，个体之智汇成文明之智。</div>
+                <svg class="signature" viewBox="0 0 200 60" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M10 40 Q 40 10 70 35 Q 100 55 130 30 Q 160 5 190 25" stroke="#2f6bff" fill="none" stroke-width="2.5" stroke-linecap="round"/>
+                    <text x="12" y="55" font-size="12" fill="#2f6bff" font-family="cursive">Dr. Romius</text>
+                </svg>
+                <div class="dots">
+                    <span data-slide="0"></span>
+                    <span data-slide="1"></span>
+                    <span class="active" data-slide="2"></span>
+                </div>
+            </div>
+            <div class="hero-image"></div>
+        </div>
+    </section>
+
+    <!-- 优秀员工区域 -->
+    <section class="team-section">
+        <div class="section-title">
+            <div class="bar"></div>
+            <h2>优秀员工</h2>
+        </div>
+        <div class="team-cards">
+            <div class="member-card">
+                <div class="card-bg"></div>
+                <div class="card-info">
+                    <div class="name">克莱尔</div>
+                    <div class="role">坚守本心</div>
+                    <div class="desc">知道我是谁，才知为何而战</div>
+                </div>
+            </div>
+            <div class="member-card">
+                <div class="card-bg"></div>
+                <div class="card-info">
+                    <div class="name">莉娜</div>
+                    <div class="role">科研投资回报案例</div>
+                    <div class="desc">个人表现灵感，集团栽培进步</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 员工之声区域 -->
+    <section class="voices-section">
+        <div class="section-title">
+            <div class="bar"></div>
+            <h2>员工之声</h2>
+        </div>
+        <div class="voices-grid">
+            <div class="voice-card">
+                <div class="voice-bg"></div>
+                <div class="voice-info">
+                    <div class="voice-name">磐石</div>
+                    <div class="voice-dept">工程部门</div>
+                    <div class="voice-quote">不同职位大小，同样重要</div>
+                </div>
+            </div>
+            <div class="voice-card">
+                <div class="voice-bg"></div>
+                <div class="voice-info">
+                    <div class="voice-name">夜枭</div>
+                    <div class="voice-dept">情报部门</div>
+                    <div class="voice-quote">先理解后执行</div>
+                </div>
+            </div>
+            <div class="voice-card">
+                <div class="voice-bg"></div>
+                <div class="voice-info">
+                    <div class="voice-name">雷霆</div>
+                    <div class="voice-dept">安保部门</div>
+                    <div class="voice-quote">你们已经安全了</div>
+                </div>
+            </div>
+            <div class="voice-card">
+                <div class="voice-bg"></div>
+                <div class="voice-info">
+                    <div class="voice-name">道长</div>
+                    <div class="voice-dept">后勤部门</div>
+                    <div class="voice-quote">敬畏未知的力量</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+<!-- JavaScript 轮播控制 -->
+<script>
+    (function() {
+        const slides = document.querySelectorAll('.hero-slide');
+        const dots = document.querySelectorAll('.dots span');
+        let currentIndex = 0;
+        let intervalId = null;
+        const totalSlides = slides.length;
+
+        // 切换到指定索引的slide
+        function goToSlide(index) {
+            // 边界处理
+            if (index < 0) index = totalSlides - 1;
+            if (index >= totalSlides) index = 0;
+
+            // 移除所有active类
+            slides.forEach((slide, i) => {
+                slide.classList.toggle('active', i === index);
+            });
+            dots.forEach((dot, i) => {
+                dot.classList.toggle('active', i === index);
+            });
+            currentIndex = index;
+        }
+
+        // 自动轮播
+        function startCarousel() {
+            if (intervalId) clearInterval(intervalId);
+            intervalId = setInterval(() => {
+                goToSlide(currentIndex + 1);
+            }, 4000); // 4秒切换
+        }
+
+        // 点击小圆点切换
+        dots.forEach((dot) => {
+            dot.addEventListener('click', (e) => {
+                const index = parseInt(e.target.dataset.slide, 10);
+                goToSlide(index);
+                // 重置自动轮播计时
+                startCarousel();
+            });
+        });
+
+        // 鼠标悬停暂停轮播
+        const carousel = document.querySelector('.hero-carousel');
+        carousel.addEventListener('mouseenter', () => {
+            if (intervalId) clearInterval(intervalId);
+        });
+        carousel.addEventListener('mouseleave', () => {
+            startCarousel();
+        });
+
+        // 初始化自动轮播
+        startCarousel();
+
+        // 为员工卡和员工之声添加hover效果（已通过CSS实现，无需额外JS）
+    })();
+</script>
+
+</body>
+</html>
